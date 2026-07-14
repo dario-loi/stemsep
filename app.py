@@ -319,13 +319,8 @@ def process_spotify(spotify_url):
 
 def create_interface():
     logger.info("Creating Gradio interface")
-    with gr.Blocks(css="""
-        .contain { display: flex; flex-direction: column; }
-        .audio-row { display: flex; flex-direction: row; }
-        .audio-col { flex: 1; margin: 5px; }
-    """,
+    with gr.Blocks(
     title="Audio Source Separation with Demucs",
-    theme="soft"
     ) as app:
         
         gr.Markdown("# Audio Source Separation with Demucs")
@@ -358,18 +353,18 @@ def create_interface():
             with gr.Group(elem_classes="contain"):
                 with gr.Row(elem_classes="audio-row"):
                     with gr.Column(elem_classes="audio-col"):
-                        drums_output = gr.Audio(label="Drums", show_download_button=True)
+                        drums_output = gr.Audio(label="Drums")
                     with gr.Column(elem_classes="audio-col"):
-                        bass_output = gr.Audio(label="Bass", show_download_button=True)
+                        bass_output = gr.Audio(label="Bass")
                 
                 with gr.Row(elem_classes="audio-row"):
                     with gr.Column(elem_classes="audio-col"):
-                        other_output = gr.Audio(label="Other", show_download_button=True)
+                        other_output = gr.Audio(label="Other")
                     with gr.Column(elem_classes="audio-col"):
-                        vocals_output = gr.Audio(label="Vocals", show_download_button=True)
+                        vocals_output = gr.Audio(label="Vocals")
                 
-                guitar_output = gr.Audio(label="Guitar", show_download_button=True)
-                original_output = gr.Audio(label="Original", show_download_button=True)
+                guitar_output = gr.Audio(label="Guitar")
+                original_output = gr.Audio(label="Original")
             
             process_btn.click(
                 fn=lambda x: extract_for_gradio(process_audio_file(x)),
@@ -384,18 +379,18 @@ def create_interface():
             with gr.Group(elem_classes="contain"):
                 with gr.Row(elem_classes="audio-row"):
                     with gr.Column(elem_classes="audio-col"):
-                        yt_drums_output = gr.Audio(label="Drums", show_download_button=True)
+                        yt_drums_output = gr.Audio(label="Drums")
                     with gr.Column(elem_classes="audio-col"):
-                        yt_bass_output = gr.Audio(label="Bass", show_download_button=True)
+                        yt_bass_output = gr.Audio(label="Bass")
                 
                 with gr.Row(elem_classes="audio-row"):
                     with gr.Column(elem_classes="audio-col"):
-                        yt_other_output = gr.Audio(label="Other", show_download_button=True)
+                        yt_other_output = gr.Audio(label="Other")
                     with gr.Column(elem_classes="audio-col"):
-                        yt_vocals_output = gr.Audio(label="Vocals", show_download_button=True)
+                        yt_vocals_output = gr.Audio(label="Vocals")
                 
-                yt_guitar_output = gr.Audio(label="Guitar", show_download_button=True)
-                yt_original_output = gr.Audio(label="Original", show_download_button=True)
+                yt_guitar_output = gr.Audio(label="Guitar")
+                yt_original_output = gr.Audio(label="Original")
             
             yt_process_btn.click(
                 fn=lambda x: extract_for_gradio(process_youtube(x)),
@@ -415,18 +410,18 @@ def create_interface():
             with gr.Group(elem_classes="contain"):
                 with gr.Row(elem_classes="audio-row"):
                     with gr.Column(elem_classes="audio-col"):
-                        sp_drums_output = gr.Audio(label="Drums", show_download_button=True)
+                        sp_drums_output = gr.Audio(label="Drums")
                     with gr.Column(elem_classes="audio-col"):
-                        sp_bass_output = gr.Audio(label="Bass", show_download_button=True)
+                        sp_bass_output = gr.Audio(label="Bass")
                 
                 with gr.Row(elem_classes="audio-row"):
                     with gr.Column(elem_classes="audio-col"):
-                        sp_other_output = gr.Audio(label="Other", show_download_button=True)
+                        sp_other_output = gr.Audio(label="Other")
                     with gr.Column(elem_classes="audio-col"):
-                        sp_vocals_output = gr.Audio(label="Vocals", show_download_button=True)
+                        sp_vocals_output = gr.Audio(label="Vocals")
                 
-                sp_guitar_output = gr.Audio(label="Guitar", show_download_button=True)
-                sp_original_output = gr.Audio(label="Original", show_download_button=True)
+                sp_guitar_output = gr.Audio(label="Guitar")
+                sp_original_output = gr.Audio(label="Original")
             
             sp_process_btn.click(
                 fn=lambda x: extract_for_gradio(process_spotify(x)),
@@ -465,7 +460,17 @@ if __name__ == "__main__":
     try:
         app = create_interface()
         logger.info("Launching Gradio app")
-        app.launch(show_error=True, server_name="0.0.0.0", pwa=True)
+        app.launch(
+            show_error=True,
+            server_name="0.0.0.0",
+            pwa=True,
+            theme="soft",
+            css="""
+                .contain { display: flex; flex-direction: column; }
+                .audio-row { display: flex; flex-direction: row; }
+                .audio-col { flex: 1; margin: 5px; }
+            """,
+        )
     except Exception as e:
         logger.error(f"Error launching app: {e}")
         print(f"Error launching app: {e}")
