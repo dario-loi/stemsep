@@ -1,11 +1,15 @@
 services:
-  stem-separator:
-    build: .
-    image: stem-separator
-    container_name: stem-separator
-    environment:
-      - PYTHONUNBUFFERED=1
+  stemsep:
+    build:
+      context: .
+      args:
+        TORCH_VARIANT: cpu
+    image: darioloi/stemsep:cpu
     ports:
       - "7860:7860"
     volumes:
-      - ./:/app
+      - models:/models
+    restart: unless-stopped
+
+volumes:
+  models:

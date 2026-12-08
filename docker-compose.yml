@@ -1,14 +1,13 @@
+# GPU (needs the NVIDIA Container Toolkit). For CPU only use docker-compose.cpu.yml.
 services:
-  stem-separator:
+  stemsep:
     build: .
-    image: stem-separator
-    container_name: stem-separator
-    environment:
-      - PYTHONUNBUFFERED=1
+    image: darioloi/stemsep:latest
     ports:
       - "7860:7860"
     volumes:
-      - ./:/app
+      - models:/models
+    restart: unless-stopped
     deploy:
       resources:
         reservations:
@@ -16,3 +15,6 @@ services:
             - driver: nvidia
               count: all
               capabilities: [gpu]
+
+volumes:
+  models:
