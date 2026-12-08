@@ -8,7 +8,7 @@ Split a song into separate stems (vocals, drums, bass, guitar, piano, other) fro
 YouTube link or a Spotify track link. It has a web UI and a command line tool, and runs on CPU
 or an NVIDIA GPU.
 
-![frontend](https://github.com/user-attachments/assets/4faf4b66-30e4-4164-994c-3f0b38a3aaa3)
+![stemsep web UI with upload, link and model inputs on the left and six stem players on the right](docs/screenshot.png)
 
 ## Features
 
