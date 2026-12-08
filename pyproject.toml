@@ -1,0 +1,78 @@
+[project]
+name = "stemsep"
+version = "1.0.0"
+description = "Web UI and CLI for audio stem separation (Demucs, RoFormer) from files, YouTube and Spotify links"
+readme = "README.md"
+license = "Apache-2.0"
+license-files = ["LICENSE"]
+authors = [{ name = "Dario Loi" }]
+requires-python = ">=3.11"
+keywords = ["stem-separation", "demucs", "roformer", "gradio", "karaoke", "audio"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Topic :: Multimedia :: Sound/Audio :: Analysis",
+    "Environment :: Web Environment",
+]
+dependencies = [
+    # onnxruntime (CPU) is only used by ONNX models; the bundled models all run on torch
+    "audio-separator[cpu]>=0.49",
+    "audioread>=3.0",  # used by audio-separator, no longer pulled in by librosa
+    "gradio>=6.0",
+    "yt-dlp>=2026.1.1",
+    "soundfile>=0.12",
+    "torch>=2.3",
+]
+
+[project.optional-dependencies]
+# Optional torch build: `--extra cpu` (small, CPU-only wheels) or `--extra gpu` (CUDA 13 wheels).
+# Without either, torch comes from PyPI (CUDA on Linux, works on CPU too).
+cpu = ["torch>=2.3"]
+gpu = ["torch>=2.3"]
+
+[project.scripts]
+stemsep = "stemsep.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/dario-loi/stemsep"
+Issues = "https://github.com/dario-loi/stemsep/issues"
+
+[dependency-groups]
+dev = ["pytest>=8", "ruff>=0.8"]
+
+[build-system]
+requires = ["hatchling>=1.26"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/stemsep"]
+
+[tool.uv]
+conflicts = [[{ extra = "cpu" }, { extra = "gpu" }]]
+
+[tool.uv.sources]
+torch = [
+    { index = "pytorch-cpu", extra = "cpu", marker = "sys_platform != 'darwin'" },
+    { index = "pytorch-cu130", extra = "gpu", marker = "sys_platform == 'linux' or sys_platform == 'win32'" },
+]
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
+
+[[tool.uv.index]]
+name = "pytorch-cu130"
+url = "https://download.pytorch.org/whl/cu130"
+explicit = true
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP", "B", "SIM"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = ["slow: runs a real model (downloads weights, takes a while)"]
+addopts = "-m 'not slow'"
