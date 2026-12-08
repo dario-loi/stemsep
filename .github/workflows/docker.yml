@@ -26,7 +26,7 @@ jobs:
       - uses: actions/checkout@v7
       - name: Free disk space for CUDA layers
         run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
-      - uses: astral-sh/setup-uv@v10
+      - uses: astral-sh/setup-uv@v10.4.2
         if: github.event_name == 'schedule'
       - name: Upgrade yt-dlp in the lock for scheduled builds
         if: github.event_name == 'schedule'
