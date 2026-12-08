@@ -1,129 +1,121 @@
-# Audio Stem Separator
+# stemsep
 
-A web application that separates audio into stems (vocals, drums, bass, guitar, other) using Demucs. Supports uploads, YouTube URLs, and Spotify links.
+[![CI](https://github.com/dario-loi/stemsep/actions/workflows/ci.yml/badge.svg)](https://github.com/dario-loi/stemsep/actions/workflows/ci.yml)
+[![Docker pulls](https://img.shields.io/docker/pulls/darioloi/stemsep)](https://hub.docker.com/r/darioloi/stemsep)
+[![License](https://img.shields.io/github/license/dario-loi/stemsep)](LICENSE)
 
+Split a song into separate stems (vocals, drums, bass, guitar, piano, other) from a file, a
+YouTube link or a Spotify track link. It has a web UI and a command line tool, and runs on CPU
+or an NVIDIA GPU.
 
 ![frontend](https://github.com/user-attachments/assets/4faf4b66-30e4-4164-994c-3f0b38a3aaa3)
-*A preview of the interface*
 
 ## Features
 
-- Upload audio files for stem separation
-- Extract stems from YouTube videos
-- Extract stems from Spotify tracks
-- High-quality separation using [Demucs](https://github.com/facebookresearch/demucs)' `htdemucs_6s` model
-- Easy-to-use web interface built with Gradio
+- Inputs: uploaded files, YouTube and any other site [yt-dlp](https://github.com/yt-dlp/yt-dlp)
+  supports, and Spotify track links (no Spotify API keys needed)
+- Several models: Demucs v4 6-stem, BS-RoFormer 6-stem, Demucs fine-tuned 4-stem, and
+  BS-RoFormer vocals/instrumental for karaoke
+- Listen to each stem in the browser or download them all as a zip
+- `stemsep` command for batch jobs and scripts
+- Docker images for GPU and CPU
 
+## Quick start
 
-## Installation
+### Docker
 
-### Option 1: Using Docker **(Best)**
-
-The most convenient way to run the application is using Docker. Two commands and you're done!
-
-1. Get the latest Docker image:
-   ```bash
-   docker pull darioloi/stemsep
-   ```
-
-2. Run the container:
-   ```bash
-   docker run -p 7860:7860 darioloi/stemsep
-   ```
-   This will run the app without GPU support.
-
-3. If you want to use GPU acceleration, ensure you have NVIDIA Container Toolkit installed. Then run:
-   ```bash
-    docker run --gpus all -p 7860:7860 darioloi/stemsep
-    ```
-
-4. Access the web interface at http://localhost:7860
-
-### Option 2: Using pip
-
-If you prefer to run the application locally, you can install it using pip. It's recommended to use a virtual environment to avoid conflicts with other packages. Also check out [uv](https://github.com/astral-sh/uv) for a better local python experience.
-
-> [!WARNING]
-> Running locally (or in a .venv) will automatically use CUDA if available. If you want to run it without GPU, change the line in `app.py`:
-> ```python
-> device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
-> ```
-> to:
-> ```python
-> device = torch.device("cpu")
-> ```
-
-1. Clone the repository:
-   ```bash
-   git clone https://github.com/dario-loi/stemsep.git
-   cd stemsep
-   ```
-
-2. Install dependencies:
-   ```bash
-   pip install -r requirements.txt
-   ```
-
-3. Install ffmpeg (required for audio processing):
-   - Ubuntu/Debian: `sudo apt-get install ffmpeg`
-   - macOS: `brew install ffmpeg`
-   - Windows: Download from [ffmpeg.org](https://ffmpeg.org/download.html)
-
-4. Run the application:
-   ```bash
-   python app.py
-   ```
-
-5. Access the web interface at http://localhost:7860
-
-
-### Option 3: Using Docker Compose
-
-1. Run with Docker Compose, this will automatically enable GPU support
-   ```bash
-   docker-compose up --build
-   ```
-   
-2. If you want to run it without GPU, use:
-   ```bash
-   docker-compose -f docker-compose.cpu.yml up --build
-   ```
-
-3. Access the web interface at http://localhost:7860
-
-## Spotify API Setup
-
-> [!NOTE]
-> While `spotify-dl` doesn't require API keys for downloading, it still needs them to access Spotify metadata.
-
-1. Visit [Spotify Developer Dashboard](https://developer.spotify.com/dashboard/applications)
-2. Create a new application
-3. Set environment variables:
-   ```bash
-   export SPOTIFY_CLIENT_ID="your_client_id"
-   export SPOTIFY_CLIENT_SECRET="your_client_secret"
-   ```
-
-For Docker, add these variables to your environment:
 ```bash
-docker run -p 7860:7860 \
-  -e SPOTIFY_CLIENT_ID="your_client_id" \
-  -e SPOTIFY_CLIENT_SECRET="your_client_secret" \
-  audio-stem-separator
+# NVIDIA GPU (needs the NVIDIA Container Toolkit)
+docker run --gpus all -p 7860:7860 darioloi/stemsep
+
+# CPU only, smaller image
+docker run -p 7860:7860 darioloi/stemsep:cpu
 ```
 
-For Docker Compose, add to docker-compose.yml:
-```yaml
-services:
-  stem-separator:
-    environment:
-      - SPOTIFY_CLIENT_ID=your_client_id
-      - SPOTIFY_CLIENT_SECRET=your_client_secret
+Open http://localhost:7860. The same images are on GHCR as `ghcr.io/dario-loi/stemsep`.
+
+Models other than the default download on first use. Add `-v stemsep-models:/models` to keep
+them between runs.
+
+With Docker Compose: `docker compose up` (GPU) or `docker compose -f docker-compose.cpu.yml up`.
+
+### uv
+
+With [uv](https://docs.astral.sh/uv/) and ffmpeg installed:
+
+```bash
+uvx --from git+https://github.com/dario-loi/stemsep stemsep serve
 ```
 
-## Usage
+### From source
 
-1. Access the web interface at http://localhost:7860
-2. Choose a tab based on your input (Upload, YouTube, or Spotify)
-3. Provide the audio/URL and click "Process"
-4. Download the separated stems
+```bash
+git clone https://github.com/dario-loi/stemsep.git
+cd stemsep
+uv sync --extra gpu    # or --extra cpu for CPU-only torch
+uv run stemsep serve
+```
+
+ffmpeg is required: `sudo apt install ffmpeg`, `brew install ffmpeg`, or download it from
+[ffmpeg.org](https://ffmpeg.org/download.html). For YouTube links, yt-dlp also needs a
+JavaScript runtime such as [Deno](https://deno.com) on your `PATH`.
+
+## Command line
+
+```bash
+stemsep song.mp3                                   # writes ./stems/vocals.wav, drums.wav, ...
+stemsep https://youtu.be/dQw4w9WgXcQ -o out/       # any yt-dlp URL
+stemsep https://open.spotify.com/track/4cOdK2wGLETKBW3PvgPWqT
+stemsep a.flac b.flac -m bs_roformer_vocals        # batch, one folder per input
+stemsep models                                     # list models
+stemsep serve --port 8080 --share                  # web UI
+```
+
+`--device cpu|cuda|mps` overrides automatic device selection.
+
+## Models
+
+| Name | Stems | Notes |
+| --- | --- | --- |
+| `htdemucs_6s` (default) | vocals, drums, bass, guitar, piano, other | Fast. The model stemsep has always used. |
+| `bs_roformer_sw` | vocals, drums, bass, guitar, piano, other | Best quality, slower. |
+| `htdemucs_ft` | vocals, drums, bass, other | Demucs fine-tuned, cleaner 4-stem split. |
+| `bs_roformer_vocals` | vocals, instrumental | Karaoke and acapella. |
+
+Models run through [audio-separator](https://github.com/nomadkaraoke/python-audio-separator)
+and download to `~/.cache/stemsep/models` the first time you use them.
+
+## Configuration
+
+| Variable | Default | Meaning |
+| --- | --- | --- |
+| `STEMSEP_DEVICE` | `auto` | `auto`, `cpu`, `cuda` or `mps` |
+| `STEMSEP_MODEL_DIR` | `~/.cache/stemsep/models` | Where model weights are stored |
+| `STEMSEP_WORK_DIR` | `$TMPDIR/stemsep-jobs` | Web UI job files, deleted after an hour |
+
+## Spotify links
+
+stemsep reads the track title and artist from the public Spotify page and downloads the first
+YouTube search result for them. You do not need a Spotify developer account. Only single tracks are supported,
+not albums or playlists.
+
+## Hosted demo
+
+YouTube blocks downloads from many cloud servers, so on hosted copies (such as a Hugging Face
+Space) YouTube and Spotify links may fail. Uploads always work there. On your own machine or in
+Docker, links work normally.
+
+## Development
+
+See [CONTRIBUTING.md](CONTRIBUTING.md). Short version:
+
+```bash
+uv sync --extra cpu
+uv run pytest            # unit tests
+uv run pytest -m slow    # runs a real model
+uv run ruff check . && uv run ruff format .
+```
+
+## License
+
+[Apache-2.0](LICENSE)

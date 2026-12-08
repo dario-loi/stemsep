@@ -1,0 +1,34 @@
+name: Bug report
+description: Something does not work
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you did, what you expected, and what happened instead.
+    validations:
+      required: true
+  - type: dropdown
+    id: install
+    attributes:
+      label: How you run stemsep
+      options: [Docker (GPU), Docker (CPU), uv / pip, Hugging Face Space, Other]
+    validations:
+      required: true
+  - type: input
+    id: model
+    attributes:
+      label: Model
+      placeholder: htdemucs_6s
+  - type: input
+    id: input
+    attributes:
+      label: Input type
+      placeholder: uploaded mp3 / YouTube link / Spotify link
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs
+      description: Terminal or `docker logs` output. Run with `stemsep -v` for more detail.
+      render: text
