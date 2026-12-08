@@ -21,6 +21,9 @@ jobs:
           cp space/README.md space/packages.txt build/
           uv export --frozen --no-dev --no-hashes --no-emit-project --format requirements-txt \
             > build/requirements.txt
+          gradio_version=$(sed -n 's/^gradio==\([0-9.]*\).*/\1/p' build/requirements.txt)
+          test -n "$gradio_version"
+          sed -i "s/GRADIO_VERSION/$gradio_version/" build/README.md
       - name: Upload to the Space
         env:
           HF_TOKEN: ${{ secrets.HF_TOKEN }}

@@ -3,6 +3,8 @@ title: stemsep
 colorFrom: indigo
 colorTo: pink
 sdk: gradio
+sdk_version: GRADIO_VERSION # filled in from uv.lock by .github/workflows/space.yml
+python_version: "3.12"
 app_file: app.py
 pinned: false
 license: apache-2.0
