@@ -42,15 +42,20 @@ def cleanup_old_jobs(root: Path, ttl: int = JOB_TTL_SECONDS) -> None:
             pass
 
 
+def gpu_seconds(audio: Path, model_key: str, out_dir: Path) -> int:
+    """ZeroGPU time to request per job. Free accounts get a low cap, so keep it short."""
+    return 120 if "roformer" in model_key else 60
+
+
 def _gpu(fn):
-    """On Hugging Face ZeroGPU Spaces, request a GPU for the duration of fn."""
+    """On Hugging Face ZeroGPU Spaces, request a GPU for each call of fn."""
     if not ON_SPACE:
         return fn
     try:
         import spaces
     except ImportError:
         return fn
-    return spaces.GPU(duration=180)(fn)
+    return spaces.GPU(duration=gpu_seconds)(fn)
 
 
 def build_app(engine: Engine | None = None) -> gr.Blocks:

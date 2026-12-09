@@ -1,0 +1,4 @@
+# ZeroGPU only accepts certain torch builds (see the Space's config error for the list).
+# scripts/space_requirements.py adds these to the direct dependency pins from uv.lock.
+torch==2.13.0
+torchvision==0.28.0
