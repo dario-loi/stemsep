@@ -19,15 +19,12 @@ jobs:
           mkdir build
           cp -r src app.py LICENSE build/
           cp space/README.md space/packages.txt build/
-          # Keep uv.lock versions, except torch, which must be a ZeroGPU-supported build
+          # Pin direct deps to uv.lock and torch to a ZeroGPU build; the Space adds
+          # gradio[oauth,mcp] and spaces itself, so pip resolves the rest on the Space.
           uv export --frozen --no-dev --no-hashes --no-emit-project --no-annotate \
-            --format requirements-txt \
-            | grep -vE '^(torch|torchvision|torchaudio|triton|nvidia-|cuda-)' > constraints.txt
-          uv pip compile pyproject.toml --constraint constraints.txt \
-            --override space/overrides.txt --python-version 3.12 \
-            --python-platform x86_64-manylinux_2_28 --no-header --no-annotate \
-            -o build/requirements.txt
-          grep -E '^(torch|torchvision|gradio)==' build/requirements.txt
+            --format requirements-txt > locked.txt
+          python3 scripts/space_requirements.py locked.txt build/requirements.txt
+          cat build/requirements.txt
           gradio_version=$(sed -n 's/^gradio==\([0-9.]*\).*/\1/p' build/requirements.txt)
           test -n "$gradio_version"
           sed -i "s/GRADIO_VERSION/$gradio_version/" build/README.md
