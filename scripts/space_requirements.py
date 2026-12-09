@@ -22,7 +22,10 @@ def norm(name: str) -> str:
 
 def main(locked_path: str, out_path: str) -> None:
     project = tomllib.loads((ROOT / "pyproject.toml").read_text())["project"]
-    direct = {norm(re.split(r"[\[<>=!~; ]", d, maxsplit=1)[0]) for d in project["dependencies"]}
+    direct = {}  # normalized name -> extras, e.g. "audio-separator" -> "[cpu]"
+    for dep in project["dependencies"]:
+        m = re.match(r"^([A-Za-z0-9_.\-]+)(\[[^\]]*\])?", dep)
+        direct[norm(m.group(1))] = m.group(2) or ""
 
     overrides = {}
     for line in (ROOT / "space" / "overrides.txt").read_text().splitlines():
@@ -34,8 +37,9 @@ def main(locked_path: str, out_path: str) -> None:
     for line in Path(locked_path).read_text().splitlines():
         m = re.match(r"^([A-Za-z0-9_.\-]+)==([^\s;]+)", line)
         if m and norm(m.group(1)) in direct:
-            pins[norm(m.group(1))] = f"{m.group(1)}=={m.group(2)}"
-    missing = direct - pins.keys()
+            name = norm(m.group(1))
+            pins[name] = f"{m.group(1)}{direct[name]}=={m.group(2)}"
+    missing = direct.keys() - pins.keys()
     if missing:
         sys.exit(f"not found in locked requirements: {', '.join(sorted(missing))}")
 
