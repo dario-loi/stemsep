@@ -1,0 +1,4 @@
+# ZeroGPU only accepts certain torch builds (see the Space's config error for the list).
+# The Space resolves its requirements with these pins; everything else follows uv.lock.
+torch==2.13.0
+torchvision==0.28.0
