@@ -166,6 +166,11 @@ def build_app(engine: Engine | None = None) -> gr.Blocks:
 
 def launch(host: str = "0.0.0.0", port: int = 7860, share: bool = False, device: str | None = None):
     engine = Engine(device=device)
+    if not ON_SPACE:  # on ZeroGPU the GPU only exists inside a job
+        try:
+            engine.preload()  # loads the default model and logs the compute device
+        except Exception:
+            logger.warning("Could not preload the default model; it will load on first use.")
     app = build_app(engine)
     app.queue(default_concurrency_limit=1, max_size=20)
     app.launch(

@@ -41,3 +41,12 @@ def test_htdemucs_6s_end_to_end(tone_wav, tmp_path):
     assert list(result.stems) == ["vocals", "drums", "bass", "guitar", "piano", "other"]
     assert all(p.stat().st_size > 1000 for p in result.stems.values())
     assert result.zip and len(zipfile.ZipFile(result.zip).namelist()) == 6
+
+
+def test_warns_when_cuda_requested_but_missing(caplog):
+    engine = Engine.__new__(Engine)  # skip __post_init__ device handling
+    engine.device = "cuda"
+    with caplog.at_level("INFO", logger="stemsep.engine"):
+        engine._log_device("cpu")
+    assert "Compute device: cpu" in caplog.text
+    assert "--gpus all" in caplog.text
