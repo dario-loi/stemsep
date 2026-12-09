@@ -15,7 +15,7 @@ classifiers = [
 ]
 dependencies = [
     # onnxruntime (CPU) is only used by ONNX models; the bundled models all run on torch
-    "audio-separator[cpu]>=0.49",
+    "audio-separator[cpu]>=0.49.1",
     "audioread>=3.0",  # used by audio-separator, no longer pulled in by librosa
     "gradio>=6.0",
     "yt-dlp>=2026.1.1",
@@ -41,7 +41,7 @@ Issues = "https://github.com/dario-loi/stemsep/issues"
 dev = ["pytest>=8", "ruff>=0.8"]
 
 [build-system]
-requires = ["hatchling>=1.26"]
+requires = ["hatchling>=1.33.0"]
 build-backend = "hatchling.build"
 
 [tool.hatch.build.targets.wheel]
