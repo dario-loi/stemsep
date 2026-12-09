@@ -103,11 +103,21 @@ class Engine:
                 output_format="WAV",
                 log_level=logging.WARNING,
             )
+            self._log_device(str(getattr(self._separator, "torch_device", "unknown")))
         if self._loaded != model_key:
             logger.info("Loading model %s (%s)", model_key, MODELS[model_key].filename)
             self._separator.load_model(MODELS[model_key].filename)
             self._loaded = model_key
         return self._separator
+
+    def _log_device(self, used: str) -> None:
+        logger.info("Compute device: %s", used)
+        if self.device == "cuda" and not used.startswith("cuda"):
+            logger.warning(
+                "CUDA was requested but is not usable, so stemsep runs on the CPU. "
+                "Check that the NVIDIA driver supports CUDA 12 (525 or newer) and, in Docker, "
+                "that the container was started with --gpus all."
+            )
 
     def preload(self, model_key: str = DEFAULT_MODEL) -> None:
         with self._lock:

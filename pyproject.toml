@@ -24,7 +24,7 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-# Optional torch build: `--extra cpu` (small, CPU-only wheels) or `--extra gpu` (CUDA 13 wheels).
+# Optional torch build: `--extra cpu` (small, CPU-only wheels) or `--extra gpu` (CUDA 12.6 wheels).
 # Without either, torch comes from PyPI (CUDA on Linux, works on CPU too).
 cpu = ["torch>=2.3"]
 gpu = ["torch>=2.3"]
@@ -53,7 +53,7 @@ conflicts = [[{ extra = "cpu" }, { extra = "gpu" }]]
 [tool.uv.sources]
 torch = [
     { index = "pytorch-cpu", extra = "cpu", marker = "sys_platform != 'darwin'" },
-    { index = "pytorch-cu130", extra = "gpu", marker = "sys_platform == 'linux' or sys_platform == 'win32'" },
+    { index = "pytorch-cu126", extra = "gpu", marker = "sys_platform == 'linux' or sys_platform == 'win32'" },
 ]
 
 [[tool.uv.index]]
@@ -62,8 +62,8 @@ url = "https://download.pytorch.org/whl/cpu"
 explicit = true
 
 [[tool.uv.index]]
-name = "pytorch-cu130"
-url = "https://download.pytorch.org/whl/cu130"
+name = "pytorch-cu126"
+url = "https://download.pytorch.org/whl/cu126"
 explicit = true
 
 [tool.ruff]

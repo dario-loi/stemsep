@@ -22,11 +22,16 @@ docker run -p 7860:7860 darioloi/stemsep:cpu
 Open http://localhost:7860, upload a song or paste a link, pick a model and press
 **Separate**.
 
+The GPU image needs an NVIDIA driver that supports CUDA 12 (version 525 or newer) and the
+[NVIDIA Container Toolkit](https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/latest/install-guide.html).
+If the GPU is not usable, stemsep falls back to the CPU. The startup log says which device it
+picked.
+
 ## Tags
 
 | Tag | Contents |
 | --- | --- |
-| `latest` | Newest release, CUDA build of torch. Uses the GPU with `--gpus all`, otherwise runs on CPU. |
+| `latest` | Newest release, CUDA 12.6 build of torch. Uses the GPU with `--gpus all`, otherwise runs on CPU. |
 | `cpu` | Newest release, CPU-only torch. Much smaller download. |
 | `1.x.y`, `1` / `1.x.y-cpu`, `1-cpu` | A specific release, as built on release day. |
 | `nightly` / `nightly-cpu` | Weekly build of the main branch. Newest changes, less tested. |

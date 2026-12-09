@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.0.1
+
+- GPU image and `--extra gpu` use CUDA 12.6 builds of torch, which work with NVIDIA driver 525
+  and newer. 1.0.0 used CUDA 13, which needs driver 580 or newer.
+- The server loads the default model at startup and logs the compute device. It warns when
+  CUDA was requested but is not usable.
+- Docker: `latest` and `cpu` follow releases (rebuilt weekly with the newest yt-dlp), and
+  master is built into `nightly` / `nightly-cpu`.
+
 ## 1.0.0
 
 Rewrite as an installable package.

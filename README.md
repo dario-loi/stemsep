@@ -29,7 +29,7 @@ only there; see [Hosted demo](#hosted-demo)).
 ### Docker
 
 ```bash
-# NVIDIA GPU (needs the NVIDIA Container Toolkit)
+# NVIDIA GPU (needs the NVIDIA Container Toolkit and a CUDA 12 driver, 525 or newer)
 docker run --gpus all -p 7860:7860 darioloi/stemsep
 
 # CPU only, smaller image
