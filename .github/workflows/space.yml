@@ -1,0 +1,32 @@
+name: Hugging Face Space
+
+on:
+  push:
+    branches: [master]
+    paths: ["src/**", "app.py", "pyproject.toml", "uv.lock", "space/**"]
+  workflow_dispatch:
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    # Set the HF_TOKEN secret and the HF_SPACE variable (e.g. "user/stemsep") to enable.
+    if: vars.HF_SPACE != ''
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.2
+      - name: Assemble Space files
+        run: |
+          mkdir build
+          cp -r src app.py LICENSE build/
+          cp space/README.md space/packages.txt build/
+          uv export --frozen --no-dev --no-hashes --no-emit-project --format requirements-txt \
+            > build/requirements.txt
+          gradio_version=$(sed -n 's/^gradio==\([0-9.]*\).*/\1/p' build/requirements.txt)
+          test -n "$gradio_version"
+          sed -i "s/GRADIO_VERSION/$gradio_version/" build/README.md
+      - name: Upload to the Space
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+        run: |
+          uvx --from huggingface_hub hf upload "${{ vars.HF_SPACE }}" build . \
+            --repo-type space --delete "*" --commit-message "Sync from ${{ github.sha }}"
