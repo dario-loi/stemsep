@@ -1,10 +1,17 @@
 name: Docker
 
+# Channels:
+#   release - on a v* tag: push X.Y.Z, X and latest (GPU) / the same with -cpu and cpu (CPU).
+#             Weekly and on manual runs: rebuild the newest v* tag with the latest yt-dlp and
+#             Debian fixes, and move only latest / cpu. Version tags are never rewritten.
+#   nightly - weekly and on manual runs: build master into nightly / nightly-cpu only.
+# Every image is smoke-tested (ffmpeg, deno, a real separation) before it is pushed.
+
 on:
   push:
     tags: ["v*"]
   schedule:
-    - cron: "0 4 * * 1" # weekly rebuild picks up new yt-dlp releases
+    - cron: "0 4 * * 1"
   workflow_dispatch:
 
 permissions:
@@ -17,21 +24,92 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - variant: gpu
-            suffix: ""
-          - variant: cpu
-            suffix: "-cpu"
+        variant: [gpu, cpu]
+        channel: [release, nightly]
+        exclude:
+          # A tag push only publishes that release
+          - channel: ${{ github.event_name == 'push' && 'nightly' || 'none' }}
     steps:
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Pick the source and the tags
+        id: plan
+        env:
+          VARIANT: ${{ matrix.variant }}
+          CHANNEL: ${{ matrix.channel }}
+          EVENT: ${{ github.event_name }}
+          REF_NAME: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          if [ "$CHANNEL" = nightly ]; then
+            ref=origin/master
+            names="nightly"
+          elif [ "$EVENT" = push ]; then
+            ref="$REF_NAME"
+            version="${REF_NAME#v}"
+            names="$version ${version%%.*} latest"
+          else
+            ref=$(git tag --list 'v*' --sort=-v:refname | head -n 1)
+            test -n "$ref"
+            names="latest"
+          fi
+          tags=""
+          for name in $names; do
+            if [ "$VARIANT" = cpu ]; then
+              case "$name" in latest) name=cpu ;; *) name="$name-cpu" ;; esac
+            fi
+            for image in "ghcr.io/${GITHUB_REPOSITORY,,}" docker.io/darioloi/stemsep; do
+              tags+="$image:$name"$'\n'
+            done
+          done
+          git checkout --quiet "$ref"
+          echo "Building $ref ($(git rev-parse --short HEAD)) as: $names"
+          {
+            echo "ref=$ref"
+            echo "revision=$(git rev-parse HEAD)"
+            echo "tags<<EOF"
+            printf '%s' "$tags"
+            echo "EOF"
+          } >> "$GITHUB_OUTPUT"
+
+      - uses: astral-sh/setup-uv@v10.4.2
+        if: github.event_name != 'push'
+      - name: Use the newest yt-dlp (YouTube changes often)
+        if: github.event_name != 'push'
+        run: uv lock --upgrade-package yt-dlp
+
       - name: Free disk space for CUDA layers
         run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
-      - uses: astral-sh/setup-uv@v10.4.2
-        if: github.event_name == 'schedule'
-      - name: Upgrade yt-dlp in the lock for scheduled builds
-        if: github.event_name == 'schedule'
-        run: uv lock --upgrade-package yt-dlp
+
       - uses: docker/setup-buildx-action@v4
+
+      - name: Build for testing
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          load: true
+          pull: true
+          tags: stemsep:test
+          build-args: |
+            TORCH_VARIANT=${{ matrix.variant }}
+            CACHE_BUST=${{ github.run_id }}
+          cache-from: type=gha,scope=${{ matrix.variant }}
+          cache-to: type=gha,mode=max,scope=${{ matrix.variant }}
+
+      - name: Smoke test
+        run: |
+          docker run --rm stemsep:test sh -c '
+            set -e
+            ffmpeg -version | head -n 1
+            deno --version | head -n 1
+            stemsep --version
+            python -c "import numpy as np, soundfile as sf; t = np.arange(3 * 44100) / 44100; x = (0.3 * np.sin(2 * np.pi * 220 * t)).astype(\"float32\"); sf.write(\"/tmp/tone.wav\", np.stack([x, x], 1), 44100)"
+            stemsep /tmp/tone.wav -o /tmp/out --device cpu
+            test "$(ls /tmp/out/*.wav | wc -l)" -eq 6
+          '
+
       - uses: docker/login-action@v4
         with:
           registry: ghcr.io
@@ -41,39 +119,29 @@ jobs:
         with:
           username: ${{ vars.DOCKERHUB_USERNAME || 'darioloi' }}
           password: ${{ secrets.DOCKERHUB_TOKEN }}
-      - id: meta
-        uses: docker/metadata-action@v6
-        with:
-          images: |
-            ghcr.io/${{ github.repository }}
-            docker.io/darioloi/stemsep
-          flavor: |
-            suffix=${{ matrix.suffix }},onlatest=true
-          tags: |
-            type=semver,pattern={{version}}
-            type=semver,pattern={{major}}
-            type=raw,value=latest,enable=${{ matrix.variant == 'gpu' }}
-            type=raw,value=cpu,suffix=,enable=${{ matrix.variant == 'cpu' }}
-            type=schedule,pattern=nightly
-      - uses: docker/build-push-action@v7
+
+      - name: Push
+        uses: docker/build-push-action@v7
         with:
           context: .
           push: true
-          pull: true # always start from the newest base image
+          tags: ${{ steps.plan.outputs.tags }}
           build-args: |
             TORCH_VARIANT=${{ matrix.variant }}
             CACHE_BUST=${{ github.run_id }}
+          labels: |
+            org.opencontainers.image.source=https://github.com/${{ github.repository }}
+            org.opencontainers.image.revision=${{ steps.plan.outputs.revision }}
+            org.opencontainers.image.version=${{ steps.plan.outputs.ref }}
+            org.opencontainers.image.licenses=Apache-2.0
           sbom: true
           provenance: mode=max
-          tags: ${{ steps.meta.outputs.tags }}
-          labels: ${{ steps.meta.outputs.labels }}
           cache-from: type=gha,scope=${{ matrix.variant }}
-          cache-to: type=gha,mode=max,scope=${{ matrix.variant }}
 
   hub-description:
     # Needs a Docker Hub token with Read/Write/Delete scope; images still publish without it.
     needs: image
-    if: github.event_name != 'schedule'
+    if: always() && github.event_name != 'schedule'
     runs-on: ubuntu-latest
     continue-on-error: true
     steps:

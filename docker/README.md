@@ -26,14 +26,15 @@ Open http://localhost:7860, upload a song or paste a link, pick a model and pres
 
 | Tag | Contents |
 | --- | --- |
-| `latest` | CUDA build of torch. Uses the GPU when run with `--gpus all`, otherwise runs on CPU. |
-| `cpu` | CPU-only torch. Much smaller download. |
-| `1.x.y`, `1` / `1.x.y-cpu`, `1-cpu` | Fixed release builds. |
-| `nightly` / `nightly-cpu` | Weekly build of the main branch. |
+| `latest` | Newest release, CUDA build of torch. Uses the GPU with `--gpus all`, otherwise runs on CPU. |
+| `cpu` | Newest release, CPU-only torch. Much smaller download. |
+| `1.x.y`, `1` / `1.x.y-cpu`, `1-cpu` | A specific release, as built on release day. |
+| `nightly` / `nightly-cpu` | Weekly build of the main branch. Newest changes, less tested. |
 
-`latest`, `cpu` and the `nightly` tags are rebuilt from the main branch every week, so they get
-the newest yt-dlp (YouTube changes often) and Debian security fixes. Version tags stay as they
-were at release. The same images are on GHCR as `ghcr.io/dario-loi/stemsep`.
+`latest` and `cpu` always come from the newest release. They are rebuilt every week with the
+newest yt-dlp (YouTube changes often) and Debian security fixes, but unreleased changes never
+reach them. Every image passes a smoke test (a real separation) before it is pushed. The same
+images are on GHCR as `ghcr.io/dario-loi/stemsep`.
 
 ## Keep downloaded models
 

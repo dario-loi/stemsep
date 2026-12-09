@@ -40,7 +40,19 @@ include the separation time and your listening notes in the pull request.
 
 ## Maintenance
 
-The Docker workflow rebuilds the images every Monday so they ship the newest yt-dlp. YouTube
-changes often, and an old yt-dlp stops working. GitHub turns off scheduled workflows in public
-repos after 60 days without activity. If you get the "scheduled workflow disabled" email,
-re-enable it under Actions -> Docker, or start a rebuild by hand with "Run workflow".
+Docker images are published by `.github/workflows/docker.yml`:
+
+- Pushing a `v*` tag publishes that release as `X.Y.Z`, `X` and `latest` (plus `-cpu` variants
+  and `cpu`).
+- Every Monday the newest release is rebuilt with the latest yt-dlp and Debian fixes, and only
+  `latest` / `cpu` move. Master is built into `nightly` / `nightly-cpu`. Merging to master does
+  not change what `latest` users get; tagging a release does.
+
+YouTube changes often and an old yt-dlp stops working, so the weekly run matters. GitHub turns
+off scheduled workflows in public repos after 60 days without activity. If you get the
+"scheduled workflow disabled" email, re-enable it under Actions -> Docker, or start a rebuild by
+hand with "Run workflow".
+
+torch and torchvision are not bumped by Dependabot. The CUDA wheel index lags PyPI, and
+`space/overrides.txt` has to stay on a torch version ZeroGPU accepts (the Space's config error
+lists them). Update them by hand.
