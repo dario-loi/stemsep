@@ -59,8 +59,29 @@ jobs:
         with:
           context: .
           push: true
-          build-args: TORCH_VARIANT=${{ matrix.variant }}
+          pull: true # always start from the newest base image
+          build-args: |
+            TORCH_VARIANT=${{ matrix.variant }}
+            CACHE_BUST=${{ github.run_id }}
+          sbom: true
+          provenance: mode=max
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
           cache-from: type=gha,scope=${{ matrix.variant }}
           cache-to: type=gha,mode=max,scope=${{ matrix.variant }}
+
+  hub-description:
+    # Needs a Docker Hub token with Read/Write/Delete scope; images still publish without it.
+    needs: image
+    if: github.event_name != 'schedule'
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v7
+      - uses: peter-evans/dockerhub-description@v5
+        with:
+          username: ${{ vars.DOCKERHUB_USERNAME || 'darioloi' }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+          repository: darioloi/stemsep
+          readme-filepath: docker/README.md
+          short-description: "Split songs into vocals, drums, bass, guitar and piano. Web UI + CLI."
