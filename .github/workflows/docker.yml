@@ -48,6 +48,7 @@ jobs:
             ghcr.io/${{ github.repository }}
             docker.io/darioloi/stemsep
           flavor: |
+            latest=false
             suffix=${{ matrix.suffix }},onlatest=true
           tags: |
             type=semver,pattern={{version}}
