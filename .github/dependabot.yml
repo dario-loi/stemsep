@@ -11,7 +11,9 @@ updates:
     directory: /
     schedule:
       interval: monthly
+  # Weekly: ffmpeg is a static binary copied from mwader/static-ffmpeg, so image
+  # scanners cannot see its bundled libraries. Keeping the tag current is the fix.
   - package-ecosystem: docker
     directory: /
     schedule:
-      interval: monthly
+      interval: weekly
