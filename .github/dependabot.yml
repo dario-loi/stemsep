@@ -4,6 +4,11 @@ updates:
     directory: /
     schedule:
       interval: weekly
+    # torch/torchvision are bumped by hand: the CUDA wheel index lags PyPI, and
+    # space/overrides.txt must stay on a version ZeroGPU accepts.
+    ignore:
+      - dependency-name: torch
+      - dependency-name: torchvision
     groups:
       python:
         patterns: ["*"]
