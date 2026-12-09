@@ -18,3 +18,8 @@ def test_cleanup_old_jobs(tmp_path):
     os.utime(old, (past, past))
     ui.cleanup_old_jobs(tmp_path)
     assert not old.exists() and new.exists()
+
+
+def test_gpu_seconds_stays_short():
+    assert ui.gpu_seconds(None, "htdemucs_6s", None) == 60
+    assert ui.gpu_seconds(None, "bs_roformer_sw", None) == 120
