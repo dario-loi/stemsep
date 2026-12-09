@@ -3,10 +3,14 @@
 [![CI](https://github.com/dario-loi/stemsep/actions/workflows/ci.yml/badge.svg)](https://github.com/dario-loi/stemsep/actions/workflows/ci.yml)
 [![Docker pulls](https://img.shields.io/docker/pulls/darioloi/stemsep)](https://hub.docker.com/r/darioloi/stemsep)
 [![License](https://img.shields.io/github/license/dario-loi/stemsep)](LICENSE)
+[![Open in Spaces](https://huggingface.co/datasets/huggingface/badges/resolve/main/open-in-hf-spaces-sm.svg)](https://huggingface.co/spaces/Neervana/stemsep)
 
 Split a song into separate stems (vocals, drums, bass, guitar, piano, other) from a file, a
 YouTube link or a Spotify track link. It has a web UI and a command line tool, and runs on CPU
 or an NVIDIA GPU.
+
+Try it online on [Hugging Face Spaces](https://huggingface.co/spaces/Neervana/stemsep) (uploads
+only there; see [Hosted demo](#hosted-demo)).
 
 ![stemsep web UI with upload, link and model inputs on the left and six stem players on the right](docs/screenshot.png)
 
