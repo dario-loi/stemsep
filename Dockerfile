@@ -4,7 +4,7 @@
 ARG TORCH_VARIANT=gpu
 
 FROM ghcr.io/astral-sh/uv:0.13 AS uv
-FROM denoland/deno:bin-2.9.8 AS deno
+FROM denoland/deno:bin-2.9.9 AS deno
 # Static ffmpeg/ffprobe binaries. Debian's ffmpeg package pulls in hundreds of
 # shared libraries, which made up most of the image's reported vulnerabilities.
 FROM mwader/static-ffmpeg:9.1 AS ffmpeg
