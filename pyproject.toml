@@ -38,7 +38,7 @@ Repository = "https://github.com/dario-loi/stemsep"
 Issues = "https://github.com/dario-loi/stemsep/issues"
 
 [dependency-groups]
-dev = ["pytest>=8", "ruff>=0.8"]
+dev = ["pytest>=8", "ruff>=0.17.7"]
 
 [build-system]
 requires = ["hatchling>=1.33.0"]
