@@ -6,7 +6,7 @@ YouTube link or a Spotify track link. Web UI and command line, on CPU or an NVID
 ![stemsep web UI](https://raw.githubusercontent.com/dario-loi/stemsep/master/docs/screenshot.png)
 
 - Source and docs: https://github.com/dario-loi/stemsep
-- Project page: https://dario-loi.github.io/projects/stemsep/
+- Project page: https://darioloi.com/projects/stemsep/
 - Hosted demo: https://huggingface.co/spaces/Neervana/stemsep
 
 ## Quick start

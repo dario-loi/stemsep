@@ -33,7 +33,7 @@ gpu = ["torch>=2.3"]
 stemsep = "stemsep.cli:main"
 
 [project.urls]
-Homepage = "https://dario-loi.github.io/projects/stemsep/"
+Homepage = "https://darioloi.com/projects/stemsep/"
 Repository = "https://github.com/dario-loi/stemsep"
 Issues = "https://github.com/dario-loi/stemsep/issues"
 
