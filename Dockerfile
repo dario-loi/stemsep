@@ -3,7 +3,7 @@
 #         docker build --build-arg TORCH_VARIANT=cpu -t stemsep:cpu .  (smaller, CPU only)
 ARG TORCH_VARIANT=gpu
 
-FROM ghcr.io/astral-sh/uv:0.13 AS uv
+FROM ghcr.io/astral-sh/uv:0.14 AS uv
 FROM denoland/deno:bin-2.9.8 AS deno
 # Static ffmpeg/ffprobe binaries. Debian's ffmpeg package pulls in hundreds of
 # shared libraries, which made up most of the image's reported vulnerabilities.
